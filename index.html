@@ -1,0 +1,301 @@
+
+<!doctype html><html lang=en><head>
+<meta charset=utf-8>
+<title>MoisterTest v6.15.6-classic</title>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel=manifest href=manifest.json>
+<link rel=apple-touch-icon href=apple-touch-icon.png>
+<meta name=apple-mobile-web-app-capable content=yes>
+<meta name=apple-mobile-web-app-status-bar-style content=black-translucent>
+<meta name=theme-color content=#106d3c>
+<style>
+:root{--brand:#106d3c;--brand2:#0b5a32;--pad:14px}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;margin:0;background:#fafafa;color:#111}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e6e6e6;padding:calc(8px + env(safe-area-inset-top)) var(--pad) 8px;z-index:10;display:flex;align-items:center;justify-content:center}
+header h1{margin:0;font-size:18px}
+header .share{position:absolute;right:12px;top:calc(6px + env(safe-area-inset-top));padding:8px 10px;border-radius:10px;border:1px solid #e6e6e6;background:#fff;color:var(--brand2)}
+main{max-width:980px;margin:0 auto;padding:12px var(--pad) 120px}
+fieldset{border:1px solid #ececec;border-radius:12px;background:#fff;margin:10px 0;padding:10px}
+legend{font-weight:600;color:#1f5b3e}
+label{display:block;font-size:14px;margin:6px 0 4px}
+input,select,button{font-size:16px}
+input,select{width:100%;padding:10px;border:1px solid #dcdcdc;border-radius:10px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{display:block;width:100%;padding:11px;margin-top:6px;border:0;border-radius:10px;color:#fff;background:var(--brand);cursor:pointer}
+.btn.gray{background:#888}
+.card{background:#fff;border:1px solid #ececec;border-radius:10px;padding:10px}
+.small{font-size:12px;color:#666}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid #eee;padding:6px 4px;text-align:left;font-size:14px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;padding:8px var(--pad);color:#666;font-size:12px;text-align:center}
+details>summary{cursor:pointer;padding:8px;border:1px solid #eee;border-radius:10px;background:#f9f9f9;margin:8px 0}
+.warn{background:#fff9e6;border:1px solid #f4d06f;color:#8a6a00;border-radius:8px;padding:8px;margin-top:6px}
+.note{color:#0b3c8a;font-size:12px}
+@media (max-width:560px){.row,.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>MoisterTest</h1>
+  <button id=shareBtn class=share>Share</button>
+</header>
+<main>
+
+  <fieldset><legend>Meter & Crop</legend>
+    <div class=row3>
+      <div><label>Meter</label>
+        <select id=meter>
+          <option value=919 selected>919 (3.5")</option>
+          <option value=minigac>Mini‑GAC</option>
+          <option value=gac2100>GAC 2100</option>
+        </select>
+      </div>
+      <div><label>Crop</label>
+        <select id=crop>
+          <option value=oats selected>Oats</option>
+          <option value=wheat>Wheat</option>
+          <option value=barley>Barley</option>
+          <option value=canola>Canola</option>
+          <option value=flax>Flax</option>
+          <option value=soybean>Soybean</option>
+        </select>
+      </div>
+      <div><label>Sample size (grams)</label><input id=grams type=number step=1 placeholder="auto-fills"></div>
+    </div>
+    <div id=gramsNote class=small></div>
+    <div id=gramsWarn class="warn" style="display:none">Using a non‑factory sample size. Readings may not compare directly. Use factory grams when possible.</div>
+  </fieldset>
+
+  <fieldset><legend>Inputs</legend>
+    <div class=row3>
+      <div><label>Meter reading</label><input id=reading type=number step=0.1 inputmode=decimal></div>
+      <div><label>Grain temperature</label><div class=row>
+        <select id=tempUnit><option value=C selected>°C</option><option value=F>°F</option></select>
+        <input id=tempVal type=number step=0.1 inputmode=decimal>
+      </div></div>
+      <div><label>&nbsp;</label><button class=btn id=go>Calculate</button></div>
+    </div>
+    <div class=card id=result>Enter values and tap Calculate.</div>
+  </fieldset>
+
+  <fieldset><legend>Targets & Quick comparison</legend>
+    <div class=row>
+      <div>
+        <label>Target moisture for <b id=targetCropLabel>Oats</b> (%)</label>
+        <div class=row><input id=targetVal type=number step=0.1 inputmode=decimal><button class=btn id=saveTarget>Save</button></div>
+        <div class=small id=targetSaved></div>
+      </div>
+      <div>
+        <label>Quick reference</label>
+        <div id=targetsTable class=card style="max-height:220px;overflow:auto"></div>
+      </div>
+    </div>
+    <div class=row3 style="margin-top:8px">
+      <div><label>Elevator reading (%)</label><input id=elevRead type=number step=0.1></div>
+      <div><label>Bias (%)</label><input id=elevBias type=number step=0.1 placeholder="e.g., +0.5"></div>
+      <div><label>&nbsp;</label><button class="btn gray" id=applyBias>Apply to calc</button></div>
+    </div>
+    <div class=small>“Bias” stores how much your meter differs from elevator’s result (percentage points). Positive = app reads lower than elevator.</div>
+  </fieldset>
+
+  <fieldset><legend>Elevator offsets (Advanced)</legend>
+    <details id=advOffsets>
+      <summary>Manage offsets</summary>
+      <div class=row3>
+        <div><label>Saved offsets</label><select id=offsetList></select></div>
+        <div><label>New name</label><input id=offsetName placeholder="e.g., ABC Elevator"></div>
+        <div><label>&nbsp;</label><button class="btn" id=addOffset>Create</button></div>
+      </div>
+      <div class=row3>
+        <div><label>Active bias (%)</label><input id=offsetValue type=number step=0.1></div>
+        <div><label>&nbsp;</label><button class="btn gray" id=saveOffset>Save</button></div>
+        <div><label>&nbsp;</label><button class="btn gray" id=deleteOffset>Delete</button></div>
+      </div>
+      <div class=row>
+        <button class="btn gray" id=clearBiases>Clear temporary / keep saved</button>
+      </div>
+    </details>
+  </fieldset>
+
+  <fieldset><legend>Logs</legend>
+    <div class=row>
+      <button class="btn" id=logAdd>Add result to log</button>
+      <button class="btn gray" id=logExport>Export CSV</button>
+      <button class="btn gray" id=logRefresh>Refresh</button>
+      <button class="btn gray" id=logClear>Clear logs</button>
+    </div>
+    <div id=logTable class=card style="margin-top:8px;max-height:280px;overflow:auto"></div>
+  </fieldset>
+
+</main>
+
+<footer>MoisterTest v6.15.6-classic • PWA • Offline ready</footer>
+
+<script>
+function jget(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } }
+function jset(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
+function r1(x){ return Number(x).toFixed(1) }
+
+document.getElementById('shareBtn').addEventListener('click', async ()=>{
+  const url = window.location.href;
+  const shareData = { title: 'MoisterTest', text: 'Moisture Test app', url };
+  if (navigator.share) { try { await navigator.share(shareData); } catch(e){} }
+  else if (navigator.clipboard) { try { await navigator.clipboard.writeText(url); alert('Link copied: '+url); } catch(e){ alert('Copy this link: '+url) } }
+  else { alert('Share this URL: '+url); }
+});
+
+var gramsDefault={oats:200,wheat:250,barley:225,canola:250,flax:225,soybean:225};
+function key(){ return (meter.value||'919')+'::'+(crop.value||'oats') }
+function applyGramsDefault(){
+  var saved=(jget('grams',{})[key()]);
+  var def=gramsDefault[crop.value];
+  grams.value=(saved!==undefined && saved!=='')?saved:(def||'');
+  gramsNote.textContent = def ? ('Factory sample for '+crop.value+': '+def+' g') : '';
+  var warn=document.getElementById('gramsWarn');
+  var val=parseFloat(grams.value);
+  warn.style.display = (!def||isNaN(val)||val===def)?'none':'block';
+}
+['input','change'].forEach(ev=>grams.addEventListener(ev,()=>{ var g=jget('grams',{}); g[key()]=grams.value; jset('grams',g); applyGramsDefault(); }));
+meter.addEventListener('change',applyGramsDefault); crop.addEventListener('change',applyGramsDefault);
+
+var presets={
+  oats:[25,16.6,0.20,-0.10],
+  wheat:[24,15.5,0.18,-0.07],
+  barley:[24.5,15.8,0.19,-0.08],
+  canola:[28,8.5,0.15,-0.06],
+  flax:[28,9.5,0.16,-0.06],
+  soybean:[20,13.0,0.22,-0.09]
+};
+var targetsDefault={oats:13.5,wheat:14.5,barley:14.5,canola:10.0,flax:9.5,soybean:13.0};
+
+function calcMoist(mr,tC,c){
+  var p=presets[c]; if(!p) return null;
+  var M20=p[1]+(mr-p[0])*p[2];
+  var corrected=M20+(tC-20)*p[3];
+  return {M20, corrected};
+}
+function currentBias(){
+  var active = jget('activeOffsetName', null);
+  var map = jget('offsets', {});
+  if(active && map[active]!==undefined) return Number(map[active])||0;
+  var b = parseFloat(elevBias.value);
+  return isNaN(b) ? 0 : b;
+}
+go.onclick=function(){
+  var mr=parseFloat(reading.value), t=parseFloat(tempVal.value);
+  if(isNaN(mr)||isNaN(t)){ result.textContent='Enter both values.'; return; }
+  var tC=(tempUnit.value==='F')?((t-32)*5/9):t;
+  var res=calcMoist(mr,tC,crop.value); if(!res){ result.textContent='Unsupported crop.'; return; }
+  var bias=currentBias();
+  var corrected = res.corrected + bias;
+  var tgt=(jget('targets',{})[crop.value]??targetsDefault[crop.value]);
+  var diff=corrected - tgt;
+  var msg='Target '+r1(tgt)+'%';
+  if(Math.abs(diff)>=0.2) msg += (diff>0?(' • OVER by '+r1(diff)+'%'):(' • UNDER by '+r1(-diff)+'%'));
+  result.innerHTML='<div><b>'+r1(corrected)+'%</b> corrected moisture</div>'
+    +'<div class=small>Base@20 °C '+r1(res.M20)+'% • Bias '+r1(bias)+'%</div>'
+    +'<div class=small style=margin-top:6px>'+msg+'</div>';
+  window._lastCalc={corrected:corrected, crop:crop.value, mr:mr, tC:tC, grams:grams.value||'', meter:meter.value};
+};
+
+applyBias.onclick=function(){
+  if(!window._lastCalc){ alert('Calculate first'); return; }
+  var el = parseFloat(elevRead.value);
+  if(isNaN(el)){ alert('Enter the elevator reading'); return; }
+  var diff = el - window._lastCalc.corrected;
+  elevBias.value = r1(diff);
+  alert('Applied bias '+r1(diff)+'%. Save under an offset name if you want to reuse.');
+  go.click();
+};
+
+function getTargets(){ return jget('targets',{}) } function setTargets(t){ jset('targets',t) }
+function refreshTargetsTable(){
+  var all=getTargets(); var crops=Object.keys(presets);
+  var rows=crops.map(function(c){ var name=c.charAt(0).toUpperCase()+c.slice(1); var v=(all[c]??targetsDefault[c]).toFixed(1); return '<tr><td>'+name+'</td><td class=mono>'+v+'%</td></tr>'; }).join('');
+  targetsTable.innerHTML='<table><thead><tr><th>Crop</th><th>Target %</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  targetCropLabel.textContent=crop.options[crop.selectedIndex].text;
+}
+saveTarget.onclick=function(){
+  var v=parseFloat(targetVal.value); if(!(v>0)){ targetSaved.textContent='Enter a number'; return; }
+  var all=getTargets(); all[crop.value]=v; setTargets(all);
+  targetSaved.textContent='Saved.'; refreshTargetsTable(); setTimeout(()=>targetSaved.textContent='',1400);
+  if(window._lastCalc) go.click();
+};
+
+function loadOffsetsUI(){
+  var map=jget('offsets', {});
+  var list=Object.keys(map); offsetList.innerHTML='';
+  list.forEach(function(name){
+    var o=document.createElement('option'); o.value=name; o.textContent=name; offsetList.appendChild(o);
+  });
+  var active=jget('activeOffsetName', null);
+  if(active && map[active]!==undefined){ offsetList.value=active; offsetValue.value=map[active]; }
+}
+addOffset.onclick=function(){
+  var name=(offsetName.value||'').trim(); if(!name) return;
+  var map=jget('offsets', {});
+  if(map[name]!==undefined){ alert('That name already exists'); return; }
+  var val=parseFloat(offsetValue.value)||0;
+  map[name]=val; jset('offsets', map); jset('activeOffsetName', name);
+  loadOffsetsUI(); alert('Saved offset '+name+' = '+r1(val)+'%');
+};
+saveOffset.onclick=function(){
+  var name=offsetList.value; if(!name) return;
+  var map=jget('offsets', {});
+  map[name]=parseFloat(offsetValue.value)||0; jset('offsets', map); jset('activeOffsetName', name);
+  loadOffsetsUI(); alert('Updated '+name);
+};
+deleteOffset.onclick=function(){
+  var name=offsetList.value; if(!name) return;
+  var map=jget('offsets', {}); delete map[name]; jset('offsets', map);
+  if(jget('activeOffsetName',null)===name) jset('activeOffsetName', null);
+  offsetValue.value=''; loadOffsetsUI();
+};
+offsetList.addEventListener('change',function(){
+  var name=offsetList.value; var map=jget('offsets', {});
+  jset('activeOffsetName', name||null);
+  offsetValue.value = (name && map[name]!==undefined) ? map[name] : '';
+  if(window._lastCalc) go.click();
+});
+clearBiases.onclick=function(){
+  jset('activeOffsetName', null); elevBias.value=''; offsetValue.value='';
+  alert('Cleared temporary bias; saved offsets untouched.');
+  if(window._lastCalc) go.click();
+};
+
+function logs(){ return jget('logs', []) } function setLogs(a){ jset('logs', a) }
+function renderLogs(){
+  var a=logs(); if(!a.length){ logTable.innerHTML='<div class=small>No logs yet.</div>'; return; }
+  var rows=a.slice().reverse().map(function(r){
+    return '<tr><td>'+r.ts.slice(5,16).replace('T',' ')+'</td><td>'+r.crop+'</td><td>'+r.meter+'</td><td>'+r.mr+'</td><td>'+r.tC+'</td><td>'+r.grams+'</td><td>'+r1(r.moist)+'</td></tr>';
+  }).join('');
+  logTable.innerHTML='<table><thead><tr><th>time</th><th>crop</th><th>meter</th><th>read</th><th>°C</th><th>g</th><th>%</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+logAdd.onclick=function(){
+  if(!window._lastCalc){ alert('Calculate first'); return; }
+  var a=logs(); a.push({
+    ts:new Date().toISOString(),
+    crop:_lastCalc.crop, meter:_lastCalc.meter, mr:_lastCalc.mr, tC:_lastCalc.tC, grams:_lastCalc.grams, moist:_lastCalc.corrected
+  }); setLogs(a); renderLogs();
+};
+logRefresh.onclick=function(){ renderLogs(); };
+logClear.onclick=function(){
+  if(!confirm('Clear all logs?')) return; setLogs([]); renderLogs();
+};
+logExport.onclick=function(){
+  var a=logs(); if(!a.length){ alert('No logs'); return; }
+  var header=['ts','crop','meter','read','tempC','grams','moisture']; 
+  var csv=[header.join(',')].concat(a.map(r=>[r.ts,r.crop,r.meter,r.mr,r.tC,r.grams,r.moist].join(','))).join('\n');
+  var blob=new Blob([csv],{type:'text/csv'}); var url=URL.createObjectURL(blob);
+  var aTag=document.createElement('a'); aTag.href=url; aTag.download='moisture_logs.csv'; aTag.click(); URL.revokeObjectURL(url);
+};
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  applyGramsDefault(); refreshTargetsTable(); renderLogs(); loadOffsetsUI();
+});
+</script>
+
+</body></html>
